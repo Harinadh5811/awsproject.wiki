@@ -27,8 +27,8 @@ def handle_audio(update, context):
             audio_file.raise_for_status()  # Raise an exception for non-2xx status codes from Telegram API
 
             # Prepare the PUT request to upload to S3
-            bucket = 'transcribe-input267'
-            api_url = f'https://i2f85bbr84.execute-api.ap-south-1.amazonaws.com/prod/{bucket}/{filename}'
+            bucket = 'input-bucket-name'
+            api_url = f'apigatewayinvokeurl/{bucket}/{filename}'
 
             try:
                 response = requests.put(api_url, data=audio_file.content)
@@ -40,7 +40,7 @@ def handle_audio(update, context):
                 # Handle errors from API request
                 context.bot.send_message(chat_id=update.effective_chat.id, text=f'An error occurred while uploading the audio: {e}')
 
-        except Exception as e:  # Catch any other exceptions (e.g., from Telegram API calls)
+        except Exception as e:  
             context.bot.send_message(chat_id=update.effective_chat.id, text=f'An unexpected error occurred: {e}')
     else:
         context.bot.send_message(chat_id=update.effective_chat.id, text='Please send an audio file in WAV format.')
@@ -95,7 +95,7 @@ def lambda_handler(event, context):
         Media={
             'MediaFileUri': s3_uri
         },
-        OutputBucketName='transcribe-output267',
+        OutputBucketName='output-bucket-name',
         OutputKey=f"{desired_filename}.srt",  # Use desired filename with .srt extension
         Subtitles={
             'Formats': ['srt']  # Enable SRT output
@@ -154,7 +154,7 @@ def send_telegram_message(bot_token, chat_id, message_text):
 def lambda_handler(event, context):
     s3_key = event['Records'][0]['s3']['object']['key']
     telegram_chat_id = s3_key.split("---")[0]  
-    telegram_bot_token = "7113952913:AAHNp2xMtq06MdT6Ls_eIydFdGyB9tC3Gm0"  
+    telegram_bot_token = "YOUR TELEGRAM BOT TOKEN"  
 
     for record in event['Records']:
         bucket_name = record['s3']['bucket']['name']
